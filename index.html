@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora — Gotas que Cuentan</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Barlow:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0D2B1F;font-family:'Barlow',sans-serif;min-height:100vh;padding:0;color:#fff}
+
+.app{max-width:420px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+.header{background:#085041;padding:20px 22px 16px;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(29,158,117,0.2)}
+.header-top{display:flex;align-items:center;gap:12px;margin-bottom:4px;position:relative;z-index:1}
+.gota{width:36px;height:36px;background:#1D9E75;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.gota span{transform:rotate(45deg);font-size:16px}
+.h-titulo{font-family:'Barlow Condensed',sans-serif;font-size:22px;font-weight:900;color:#fff;letter-spacing:.03em;text-transform:uppercase}
+.h-titulo em{color:#5DCAA5;font-style:normal}
+.h-sub{font-size:11px;color:rgba(255,255,255,.55);position:relative;z-index:1;margin-left:48px}
+
+.body{flex:1;padding:16px}
+
+.card{background:#112D22;border:1px solid #1D4A35;border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.card-titulo{font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#5DCAA5;margin-bottom:12px}
+
+/* SLIDERS */
+.campo{margin-bottom:14px}
+.campo-label{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#8AB5A0;margin-bottom:6px;display:flex;justify-content:space-between}
+.campo-label span{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:#fff}
+input[type=range]{width:100%;-webkit-appearance:none;height:6px;border-radius:3px;background:#1D4A35;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:#1D9E75;cursor:pointer;box-shadow:0 0 0 3px rgba(29,158,117,.3)}
+
+/* RESULTADO */
+.resultado{border-radius:10px;padding:14px 16px;transition:all .3s}
+.res-nivel{font-family:'Barlow Condensed',sans-serif;font-size:20px;font-weight:900;text-transform:uppercase;letter-spacing:.03em;margin-bottom:6px}
+.res-pp{font-family:'Space Mono',monospace;font-size:13px;margin-bottom:8px;opacity:.85}
+.res-texto{font-size:13px;line-height:1.55;margin-bottom:8px}
+.res-ahorro{font-family:'Space Mono',monospace;font-size:11px;opacity:.7;padding-top:8px;border-top:1px solid rgba(255,255,255,.15)}
+
+/* SEMAFORO */
+.semaforo{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.sem{border-radius:10px;padding:10px 8px;text-align:center;border:1.5px solid transparent;cursor:pointer;transition:all .15s}
+.sem.activo{border-color:currentColor;box-shadow:0 0 0 3px rgba(255,255,255,.08)}
+.sv{background:#0A2E0C;color:#4CAF50}
+.sa{background:#2E1A00;color:#FF9800}
+.sr{background:#2E0B0B;color:#F44336}
+.sem-r{font-family:'Space Mono',monospace;font-size:11px;font-weight:700;margin-top:3px}
+.sem-l{font-size:9px;text-transform:uppercase;letter-spacing:.05em;opacity:.8}
+
+/* BARRIOS */
+.barrio-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #1D4A35}
+.barrio-row:last-child{border-bottom:none}
+.b-nombre{font-size:12px;font-weight:600;min-width:110px;color:#C8E6DA}
+.b-track{flex:1;height:5px;background:#1D4A35;border-radius:3px;overflow:hidden}
+.b-fill{height:100%;border-radius:3px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.b-val{font-family:'Space Mono',monospace;font-size:10px;color:#8AB5A0;min-width:40px;text-align:right}
+.b-chip{font-size:9px;font-weight:700;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.cv{background:#0A2E0C;color:#4CAF50}
+.ca{background:#2E1A00;color:#FF9800}
+.cr{background:#2E0B0B;color:#F44336}
+
+/* TIPS */
+.tips{display:none;flex-direction:column;gap:6px}
+.tips.visible{display:flex}
+.tip-item{background:#0A2218;border-left:3px solid #1D9E75;border-radius:0 8px 8px 0;padding:8px 12px;font-size:12px;color:#9FE1CB;line-height:1.45}
+.tip-item strong{color:#5DCAA5;display:block;margin-bottom:2px;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+
+.footer{background:#085041;padding:14px 22px;text-align:center}
+.footer p{font-size:10px;color:rgba(255,255,255,.45);line-height:1.6}
+.footer strong{color:#5DCAA5}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="header">
+    <div class="header-top">
+      <div class="gota"><span>💧</span></div>
+      <div class="h-titulo">Gotas que <em>Cuentan</em></div>
+    </div>
+    <div class="h-sub">Calculadora de consumo hídrico · Equipo Atlantis · AJ_015</div>
+  </div>
+
+  <div class="body">
+
+    <!-- SEMAFORO REFERENCIA -->
+    <div class="card">
+      <div class="card-titulo">Niveles de consumo — escala semáforo</div>
+      <div class="semaforo">
+        <div class="sem sv" id="s1"><div>🟢</div><div class="sem-r">≤ 4 m³</div><div class="sem-l">Ahorro</div></div>
+        <div class="sem sa" id="s2"><div>🟡</div><div class="sem-r">4–6 m³</div><div class="sem-l">Promedio</div></div>
+        <div class="sem sr" id="s3"><div>🔴</div><div class="sem-r">&gt; 6 m³</div><div class="sem-l">Excesivo</div></div>
+      </div>
+      <div class="barrio-row"><span class="b-nombre">San Javier</span><div class="b-track"><div class="b-fill b-am" style="width:72%;background:#FF9800"></div></div><span class="b-val">5,2 m³</span><span class="b-chip ca">Promedio</span></div>
+      <div class="barrio-row"><span class="b-nombre">Calasanz</span><div class="b-track"><div class="b-fill" style="width:50%;background:#4CAF50"></div></div><span class="b-val">3,8 m³</span><span class="b-chip cv">Ahorro</span></div>
+      <div class="barrio-row"><span class="b-nombre">Santa Mónica</span><div class="b-track"><div class="b-fill" style="width:88%;background:#F44336"></div></div><span class="b-val">6,4 m³</span><span class="b-chip cr">Excesivo</span></div>
+      <div class="barrio-row"><span class="b-nombre">20 de Julio</span><div class="b-track"><div class="b-fill b-am" style="width:63%;background:#FF9800"></div></div><span class="b-val">4,7 m³</span><span class="b-chip ca">Promedio</span></div>
+    </div>
+
+    <!-- CALCULADORA -->
+    <div class="card">
+      <div class="card-titulo">Tu calculadora personal</div>
+
+      <div class="campo">
+        <div class="campo-label">Personas en casa <span id="pval">4</span></div>
+        <input type="range" min="1" max="10" value="4" step="1" id="personas" oninput="calcular()">
+      </div>
+      <div class="campo">
+        <div class="campo-label">m³ en tu factura este mes <span id="mval">20</span></div>
+        <input type="range" min="1" max="80" value="20" step="1" id="m3" oninput="calcular()">
+      </div>
+
+      <div class="resultado" id="resultado">
+        <div class="res-nivel" id="r-nivel"></div>
+        <div class="res-pp" id="r-pp"></div>
+        <div class="res-texto" id="r-texto"></div>
+        <div class="res-ahorro" id="r-ahorro"></div>
+      </div>
+    </div>
+
+    <!-- TIPS -->
+    <div class="card">
+      <div class="card-titulo">Recomendaciones para tu hogar</div>
+      <div class="tips" id="tips-verde">
+        <div class="tip-item"><strong>✅ ¡Felicitaciones!</strong>Tu consumo está en zona verde. Comparte este hábito con tus vecinos para que juntos protejan el río Medellín.</div>
+        <div class="tip-item"><strong>🌊 Impacto en el río</strong>Cada m³ que no se consume reduce la presión sobre las fuentes hídricas que abastecen a Medellín.</div>
+        <div class="tip-item"><strong>📲 Comparte</strong>Muéstrale esta calculadora a 3 vecinos hoy. Si bajan a zona verde, el barrio ahorra millones al año.</div>
+      </div>
+      <div class="tips" id="tips-amarillo">
+        <div class="tip-item"><strong>🚿 Ducha de 5 minutos</strong>Reducir la ducha de 15 a 5 min ahorra hasta 0,6 m³/persona/mes. El impacto más fácil y más grande.</div>
+        <div class="tip-item"><strong>🚰 Cierra la llave</strong>Cerrar la llave al cepillarse dientes o jabonarse ahorra ~0,3 m³ al mes por persona.</div>
+        <div class="tip-item"><strong>🔧 Revisa goteras</strong>Un grifo goteando desperdicia hasta 0,5 m³ al mes. Repáralo y ya estarás en zona verde.</div>
+      </div>
+      <div class="tips" id="tips-rojo">
+        <div class="tip-item"><strong>🚨 Acción inmediata</strong>Tu consumo supera el doble del nivel de ahorro. Con 3 cambios de hábito puedes bajar a zona verde este mes.</div>
+        <div class="tip-item"><strong>🪣 Reutiliza el agua</strong>El agua de lavar frutas o verduras puede usarse para regar plantas o limpiar pisos.</div>
+        <div class="tip-item"><strong>🌧️ Aprovecha la lluvia</strong>En Medellín llueve ~200 días al año. Un balde en el balcón puede reemplazar el agua de la llave para limpiar.</div>
+        <div class="tip-item"><strong>📉 Meta de este mes</strong>Reduce 2 m³ primero. No tienes que llegar a verde de un salto. Cada m³ cuenta.</div>
+      </div>
+    </div>
+
+  </div><!-- /body -->
+
+  <div class="footer">
+    <p><strong>Equipo Atlantis · AJ_015</strong><br>I.E. Rafael Uribe Uribe · Reto STEM+ Colombia 2026<br>Desafío 3 — Prototipado · Eje: Agua · Misión Nacional</p>
+  </div>
+
+</div>
+
+<script>
+function calcular() {
+  var p = parseInt(document.getElementById('personas').value);
+  var m = parseInt(document.getElementById('m3').value);
+  document.getElementById('pval').textContent = p;
+  document.getElementById('mval').textContent = m;
+  var pp = m / p;
+  var ppF = pp.toFixed(1);
+  var costo = Math.round(m * 4200);
+  var meta = p * 4;
+  var exceso = Math.max(0, m - meta);
+  var ahorro = Math.round(exceso * 4200);
+  var r = document.getElementById('resultado');
+  document.querySelectorAll('.tips').forEach(function(t){ t.classList.remove('visible'); });
+  document.querySelectorAll('.sem').forEach(function(s){ s.classList.remove('activo'); });
+  if (pp <= 4) {
+    r.style.background='#0A2E0C'; r.style.borderLeft='4px solid #4CAF50';
+    document.getElementById('r-nivel').style.color='#4CAF50';
+    document.getElementById('r-nivel').textContent='🟢 Zona verde — buen ahorro';
+    document.getElementById('r-pp').textContent=ppF+' m³/persona este mes';
+    document.getElementById('r-texto').textContent='Tu hogar consume por debajo del promedio recomendado. Estás cuidando el río Medellín y las fuentes hídricas de tu barrio.';
+    document.getElementById('r-ahorro').textContent='Factura estimada: $'+costo.toLocaleString('es-CO')+'/mes · Consumo total: '+m+' m³';
+    document.getElementById('tips-verde').classList.add('visible');
+    document.getElementById('s1').classList.add('activo');
+  } else if (pp <= 6) {
+    r.style.background='#2E1A00'; r.style.borderLeft='4px solid #FF9800';
+    document.getElementById('r-nivel').style.color='#FF9800';
+    document.getElementById('r-nivel').textContent='🟡 Zona amarilla — promedio';
+    document.getElementById('r-pp').textContent=ppF+' m³/persona este mes';
+    document.getElementById('r-texto').textContent='Estás en el rango promedio de los barrios. Reduciendo '+(Math.round((pp-4)*p*10)/10)+' m³ llegarías a zona verde este mismo mes.';
+    document.getElementById('r-ahorro').textContent='Ahorro potencial: $'+Math.round(ahorro*12).toLocaleString('es-CO')+'/año · Factura: $'+costo.toLocaleString('es-CO')+'/mes';
+    document.getElementById('tips-amarillo').classList.add('visible');
+    document.getElementById('s2').classList.add('activo');
+  } else {
+    r.style.background='#2E0B0B'; r.style.borderLeft='4px solid #F44336';
+    document.getElementById('r-nivel').style.color='#F44336';
+    document.getElementById('r-nivel').textContent='🔴 Zona roja — consumo excesivo';
+    document.getElementById('r-pp').textContent=ppF+' m³/persona este mes';
+    document.getElementById('r-texto').textContent='Tu hogar supera '+ppF+' m³ por persona. Con 3 hábitos simples puedes ahorrar $'+ahorro.toLocaleString('es-CO')+'/mes y reducir el impacto sobre el río Medellín.';
+    document.getElementById('r-ahorro').textContent='Ahorro posible bajando a zona verde: $'+ahorro.toLocaleString('es-CO')+'/mes = $'+Math.round(ahorro*12).toLocaleString('es-CO')+'/año';
+    document.getElementById('tips-rojo').classList.add('visible');
+    document.getElementById('s3').classList.add('activo');
+  }
+}
+calcular();
+</script>
+</body>
+</html>
